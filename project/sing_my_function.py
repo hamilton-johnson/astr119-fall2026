@@ -7,7 +7,7 @@ sd.default.channels = 2
 
 t = 2
 duration = t
-f = 500
+f = 200
 volume = 0.2
 x = np.arange(0, duration, 1 / 44100)
 data = volume * np.sin((2*np.pi) * f * x)
