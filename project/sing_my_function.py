@@ -27,11 +27,20 @@ fig.savefig("test.png")
 
 
 pitch_dict = {"C3": 130.8128, "C#3/Db3": 138.5913, "D3": 146.8324, "Eb3/D#3": 155.5635, "E3": 164.8138, "F3": 174.6141, "F#3/Gb3": 184.9972, "G3": 195.9977, "Ab3/G#3": 207.6523, "A3": 220.0, "Bb3/A#3": 233.0819, "B3": 246.9417,
-              "C4": }
+              "C4": 261.6256, "C#4/Db4": 277.1826, "D4": 293.6648, "Eb4/D#4": 311.1270, "E4": 329.6276, "F4": 349.2282, "F#4/Gb4": 369.9944, "G4": 391.9954, "Ab4/G#4": 415.3047, "A4": 440.0, "Bb4/A#4": 466.1638, "B4": 493.8833,
+              "C5": 523.2511, "C#5/Db5": 554.3653, "D5": 587.3295, "Eb5/D#5": 622.2540, "E5": 659.2551, "F5": 698.4565, "F#5/Gb5": 739.9888, "G5": 783.9909, "Ab5/G#5": 830.6094, "A5": 880.0, "Bb5/A#5": 932.3275, "B5": 987.7666}
 def _pitch(note, duration):
-    # docstring
-    if ("3" not in note) and ("4" not in note) and ("5" not in note):
-        print("No octave specification, must be in standard notation (NoteOctave) only!")
+    """
+    docstring ...
+    """
+    if note == "s":
+        x = np.arange(0, duration, 1 / 44100)
+        sd.play(x)
+        sd.wait()
+    elif ("3" not in note) and ("4" not in note) and ("5" not in note):
+        print("No (or incorrect) octave specification, must be in standard notation (NoteOctave) only! (or not middle 3 octaves)")
+    elif ("A" not in note) and ("B" not in note) and ("C" not in note) and ("D" not in note) and ("E" not in note) and ("F" not in note) and ("G" not in note):
+        print("No (or incorrect) pitch specification, must be in standard notation (NoteOctave) only!")
     else:
         for notes in pitch_dict:
             if note in notes:
@@ -42,9 +51,7 @@ def _pitch(note, duration):
             sine_wave_frequency = np.sin((2*np.pi) * pitch_frequency * x)
             sd.play(sine_wave_frequency)
             sd.wait()
-        elif (note not in pitch_dict) and (duration > 0):
-            print("Not a recognize pitch, middle three octaves and standard notation only!")
         else:
-            print("Not a valid duration, nonnegative time only!")
+            print("Not a valid duration, nonnegative, nonzero time only!")
 
 # if name == main bloc
