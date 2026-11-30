@@ -89,18 +89,19 @@ def _pitch(note, duration, Fs = 44100):
             raise ValueError(f"Not a valid duration, nonnegative, nonzero time only, or note not in library or incorrect!: {note}, {duration}")
     return wave
 
+
 # working on riff function
 
-def _riff(notes, durations):
+def _riff(notes, durations, Fs = 44100):
     """
     Docstring
-    in: notes and durations as tuples, (A4, 1, A5, 2)
-    out: a 2D array of notes and durations np.array([A4, 1],
-                                                    [A5, 2])
+    in: notes and durations as two seperate lists
+    out: an 1D array of the entire wave compiled from the multiple notes
     """
 
     return
 
-song = [(A4, 1), (A5, 2)]
+def sing(song, Fs = 44100)
+song = [("A4", 1), ("A5", 2)]
 # if name == main bloc
 # if running the whole file then play funky town riff 
