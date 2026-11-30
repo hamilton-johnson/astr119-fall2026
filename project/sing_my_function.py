@@ -69,8 +69,10 @@ def _pitch(note, duration, Fs = 44100):
     """
     docstring ...
     """
-    if note == "s":
-        wave = np.zeros(duration * Fs)
+    if (note == "s") and (duration > 0):
+        wave = np.zeros(int(duration * Fs))
+    elif (note == "s") and (duration !> 0):
+        raise ValueError(f"Rest note has an invalid duration, nonnegative, nonzero times only!: {duration}")
     elif ("3" not in note) and ("4" not in note) and ("5" not in note):
         raise  ValueError(f"No (or incorrect) octave specification, must be in standard notation (NoteOctave) only! (or not middle 3 octaves): {note}")
     elif ("A" not in note) and ("B" not in note) and ("C" not in note) and ("D" not in note) and ("E" not in note) and ("F" not in note) and ("G" not in note):
@@ -79,7 +81,7 @@ def _pitch(note, duration, Fs = 44100):
         for notes in pitch_dict:
             if note in notes:
                 note = notes
-        if duration > 0:
+        if (note in pitch_dict) and (duration > 0):
             x = np.arange(0, duration, 1 / Fs)
             pitch_frequency = pitch_dict[note]
             wave = np.sin((2*np.pi) * pitch_frequency * x)
