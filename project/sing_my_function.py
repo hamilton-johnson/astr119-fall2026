@@ -94,14 +94,32 @@ def _pitch(note, duration, Fs = 44100):
 
 def _riff(notes, durations, Fs = 44100):
     """
-    Docstring
+    Docstring...
     in: notes and durations as two seperate lists
     out: an 1D array of the entire wave compiled from the multiple notes
     """
+    riff_wave = np.array([])
+    if len(notes) == len(durations):
+        for note, duration in zip(notes, durations):
+            wave = _pitch(note, duration, Fs = Fs)
+            riff_wave = np.concatenate([riff_wave, wave])
+    else:
+        raise ValueError(f"Each note doesn't have a matching duration, or visa versa, list's lengths differ")
 
-    return
+    return riff_wave
 
-def sing(song, Fs = 44100)
+w = _riff(["A4", "s", "A4"], [0.5, 0.25, 0.5])
+print(len(w))
+
+def sing(song, Fs = 44100):
+    """
+    Docstring...
+    in: song, which is a list of touples of note then duration
+    out: plays the wave that is an array created by _pitch combined together every note with _riff
+    """
+
+    #sd.play(wave)
+    #sd.wait()
 song = [("A4", 1), ("A5", 2)]
 # if name == main bloc
 # if running the whole file then play funky town riff 
