@@ -108,8 +108,6 @@ def _riff(notes, durations, Fs = 44100):
 
     return riff_wave
 
-w = _riff(["A4", "s", "A4"], [0.5, 0.25, 0.5])
-print(len(w))
 
 def sing(song, Fs = 44100):
     """
@@ -117,9 +115,19 @@ def sing(song, Fs = 44100):
     in: song, which is a list of touples of note then duration
     out: plays the wave that is an array created by _pitch combined together every note with _riff
     """
+    notes = []
+    for tuple in song:
+        notes.append(tuple[0])
+    durations = []
+    for tuple in song:
+        durations.append(tuple[1])
 
-    #sd.play(wave)
-    #sd.wait()
-song = [("A4", 1), ("A5", 2)]
+    sd.play(_riff(notes, durations, Fs = Fs))
+    sd.wait()
+
 # if name == main bloc
 # if running the whole file then play funky town riff 
+
+if __name__ == "__main__":
+    song = [("A4", 1), ("A5", 2), ("s", 0.5), ("B5", 1)]
+    sing(song)
