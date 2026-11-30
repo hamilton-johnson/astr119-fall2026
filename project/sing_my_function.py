@@ -7,7 +7,7 @@ sd.default.channels = 2
 
 # tests and sample code
 
-
+'''
 t = 2
 duration = t
 f = 440
@@ -26,7 +26,7 @@ fig.savefig("test.png")
 #sd.play(data)
 #sd.wait()
 
-
+'''
 
 
 # working on pitch function
@@ -116,13 +116,13 @@ def sing(song, Fs = 44100):
     out: plays the wave that is an array created by _pitch combined together every note with _riff
     """
     notes = []
-    for tuple in song:
-        notes.append(tuple[0])
+    for pair in song:
+        notes.append(pair[0])
     durations = []
-    for tuple in song:
-        durations.append(tuple[1])
+    for pair in song:
+        durations.append(pair[1])
 
-    sd.play(_riff(notes, durations, Fs = Fs))
+    sd.play(_riff(notes, durations, Fs = Fs), Fs)
     sd.wait()
 
 # if name == main bloc
@@ -130,4 +130,4 @@ def sing(song, Fs = 44100):
 
 if __name__ == "__main__":
     song = [("A4", 1), ("A5", 2), ("s", 0.5), ("B5", 1)]
-    sing(song)
+    sing(song, Fs = 22050)
