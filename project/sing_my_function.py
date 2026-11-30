@@ -70,8 +70,8 @@ def _pitch(note, duration, Fs = 44100):
     docstring ...
     """
     if (note == "s") and (duration > 0):
-        wave = np.zeros(int(duration * Fs))
-    elif (note == "s") and (duration !> 0):
+        wave = np.zeros(round(duration * Fs))
+    elif note == "s":
         raise ValueError(f"Rest note has an invalid duration, nonnegative, nonzero times only!: {duration}")
     elif ("3" not in note) and ("4" not in note) and ("5" not in note):
         raise  ValueError(f"No (or incorrect) octave specification, must be in standard notation (NoteOctave) only! (or not middle 3 octaves): {note}")
@@ -86,7 +86,7 @@ def _pitch(note, duration, Fs = 44100):
             pitch_frequency = pitch_dict[note]
             wave = np.sin((2*np.pi) * pitch_frequency * x)
         else:
-            raise ValueError(f"Not a valid duration, nonnegative, nonzero time only!: {duration}")
+            raise ValueError(f"Not a valid duration, nonnegative, nonzero time only, or note not in library or incorrect!: {note}, {duration}")
     return wave
 
 # working on riff function
