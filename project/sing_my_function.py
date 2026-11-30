@@ -85,6 +85,7 @@ def _pitch(note, duration, Fs = 44100):
             x = np.arange(0, duration, 1 / Fs)
             pitch_frequency = pitch_dict[note]
             wave = np.sin((2*np.pi) * pitch_frequency * x)
+            wave = np.clip(10 * wave, -1, 1)
         else:
             raise ValueError(f"Not a valid duration, nonnegative, nonzero time only, or note not in library or incorrect!: {note}, {duration}")
     return wave
@@ -129,5 +130,51 @@ def sing(song, Fs = 44100):
 # if running the whole file then play funky town riff 
 
 if __name__ == "__main__":
-    song = [("A4", 1), ("A5", 2), ("s", 0.5), ("B5", 1)]
-    sing(song, Fs = 22050)
+    song = [("s", 0.25), ("C5", 0.25), ("s", 0.25), ("C5", 0.25), ("s", 0.25), 
+            ("A#4", 0.25), ("s", 0.25), ("C5", 0.25), ("s", 0.5), ("G4", 0.5), 
+            ("s", 0.5), ("G4", 0.25), ("s", 0.25), ("C5", 0.25), ("s", 0.25),
+            ("F5", 0.25), ("s", 0.25), ("E5", 0.25), ("s", 0.25), ("C5", 0.25),
+            ("s", 0.25)]
+    q = 0.4   # one beat, in seconds
+
+    ode = [("E4", q), ("E4", q), ("F4", q), ("G4", q),
+        ("G4", q), ("F4", q), ("E4", q), ("D4", q),
+        ("C4", q), ("C4", q), ("D4", q), ("E4", q),
+        ("E4", 1.5*q), ("D4", 0.5*q), ("D4", 2*q)]
+    
+    e = 0.18   # one eighth note, in seconds
+
+    vamp1 = [("Eb3", 3*e), ("Bb3", e), ("s", e), ("Db4", e), ("C4", e), ("Bb3", e)]
+    vamp2 = [("D3", 3*e),  ("A3", e),  ("s", e), ("C4", e),  ("Bb3", e), ("A3", e)]
+
+    melody = [("A4", e), ("Bb4", e), ("C#5", 2*e), ("D5", e), ("s", e), ("C#5", e), ("Bb4", e),
+          ("A4", 3*e), ("G4", e), ("F4", e), ("E4", e), ("F4", e), ("G4", e),
+          ("A4", 2*e), ("Bb4", e), ("A4", e), ("G#4", e), ("A4", 3*e),
+          ("s", 2*e), ("D5", e), ("F5", e), ("E5", e), ("D5", e), ("C#5", e), ("D5", 3*e)]
+
+    song_hard = (vamp1 + vamp2) * 2 + melody
+
+    x = 60 / 160 / 4    # one sixteenth note at 160 BPM, in seconds
+
+    gallop = [("E3", 2*x), ("E3", x), ("E3", x)]
+
+    bar1 = gallop * 2 + [("F3", 2*x), ("E3", 2*x), ("Bb3", 2*x), ("A3", 2*x)]
+    bar2 = gallop * 2 + [("G3", x), ("F#3", x), ("F3", x), ("E3", x),
+                     ("B3", 2*x), ("Bb3", 2*x)]
+
+    run = [("E4", x), ("F4", x), ("G#4", x), ("A4", x),
+       ("B4", x), ("C5", x), ("D#5", x), ("E5", 4*x), ("s", 5*x)]
+
+    breakdown = [("E3", x), ("s", x), ("E3", x), ("s", 2*x),
+             ("E3", x), ("s", x), ("E3", x), ("s", x),
+             ("Bb3", 3*x), ("s", x), ("A3", 2*x), ("s", x)]
+
+    metal = (bar1 + bar2) * 2 + run + breakdown
+
+
+    sing(song_hard, Fs = 44100)
+
+    #w = _pitch("E3", 1.0)
+    #w_dist = np.clip(5 * w, -1, 1)
+    #sd.play(w_dist)
+    #sd.wait()
