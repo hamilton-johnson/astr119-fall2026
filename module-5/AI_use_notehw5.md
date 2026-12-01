@@ -1,0 +1,4 @@
+AI use note hw5
+Hamilton Johnson
+
+I asked Claude to help me with quesiton 6, filtering the good data, and it suggested I use & instead of and because the ampersand works for checking multple boolean statements in pairs instead of just one against another. I asked what exactly differs between and and & and claude said it works element by elemnt instead of single value by single value, which makes a lot of sense for this task and data set. I predict now it will run without error and I had assigned good to the filtered set for the four criteria. I have been asking claude to check as I go from question to question to see if I am plotting what is being asked. I am, but it suggests small changes to units and labels etc. I changed some of those and understood what was better to understand, such as color N - i.
