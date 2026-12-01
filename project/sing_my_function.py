@@ -1,32 +1,11 @@
+# program will sing a song based on tuppled list of notes and durations
+#
+
 import sounddevice as sd
 import matplotlib.pyplot as plt
 import numpy as np
 import sys
-#sd.default.samplerate = 44100
 sd.default.channels = 2
-
-# tests and sample code
-
-'''
-t = 2
-duration = t
-f = 440
-volume = 0.2
-x = np.arange(0, duration, 1 / 44100)
-data = volume * np.sin((2*np.pi) * f * x)
-
-
-fig, ax = plt.subplots()
-ax.plot(x, data)
-# ax.set_xlim(0, 0.01)
-fig.savefig("test.png")
-#print(len(data))
-#print(len(data) / 44100)
-
-#sd.play(data)
-#sd.wait()
-
-'''
 
 
 # working on pitch function
@@ -37,37 +16,21 @@ pitch_dict = {"C3": 130.8128, "C#3/Db3": 138.5913, "D3": 146.8324, "Eb3/D#3": 15
               "C5": 523.2511, "C#5/Db5": 554.3653, "D5": 587.3295, "Eb5/D#5": 622.2540, "E5": 659.2551, "F5": 698.4565, "F#5/Gb5": 739.9888, "G5": 783.9909, "Ab5/G#5": 830.6094, "A5": 880.0, "Bb5/A#5": 932.3275, "B5": 987.7666}
 
 
-def _pitch1(note, duration):
-    """
-    docstring ...
-    """
-    if note == "s":
-        x = np.arange(0, duration, 1 / 44100)
-        sd.play(x)
-        sd.wait()
-    elif ("3" not in note) and ("4" not in note) and ("5" not in note):
-        print("No (or incorrect) octave specification, must be in standard notation (NoteOctave) only! (or not middle 3 octaves)")
-    elif ("A" not in note) and ("B" not in note) and ("C" not in note) and ("D" not in note) and ("E" not in note) and ("F" not in note) and ("G" not in note):
-        print("No (or incorrect) pitch specification, must be in standard notation (NoteOctave) only!")
-    else:
-        for notes in pitch_dict:
-            if note in notes:
-                note = notes
-        if (note in pitch_dict) and (duration > 0):
-            x = np.arange(0, duration, 1 / 44100)
-            pitch_frequency = pitch_dict[note]
-            sine_wave_frequency = np.sin((2*np.pi) * pitch_frequency * x)
-            sd.play(sine_wave_frequency)
-            sd.wait()
-        else:
-            print("Not a valid duration, nonnegative, nonzero time only!")
-
-
 # revising the pitch function
 
 def _pitch(note, duration, Fs = 44100):
     """
-    docstring ...
+    A function that returns a 1D array of points on a sine wave, as many points as there
+    are samples.
+
+    Parameters
+     --------
+       note: a string, middle three octaves, in note octave notations "A4"
+       duration: a nonnegative, nonzero time duration corresponding to note
+       Fs: a sample rate, set to a local default of 44100, can be called differently
+    Return
+     ----
+       wave: a 1D array of the sine wave
     """
     if (note == "s") and (duration > 0):
         wave = np.zeros(round(duration * Fs))
@@ -85,19 +48,26 @@ def _pitch(note, duration, Fs = 44100):
             x = np.arange(0, duration, 1 / Fs)
             pitch_frequency = pitch_dict[note]
             wave = np.sin((2*np.pi) * pitch_frequency * x)
-            wave = np.clip(10 * wave, -1, 1)
+            wave = np.clip(10 * wave, -.125, .125)
         else:
             raise ValueError(f"Not a valid duration, nonnegative, nonzero time only, or note not in library or incorrect!: {note}, {duration}")
     return wave
-
 
 # working on riff function
 
 def _riff(notes, durations, Fs = 44100):
     """
-    Docstring...
-    in: notes and durations as two seperate lists
-    out: an 1D array of the entire wave compiled from the multiple notes
+    A function that assembles two lists of notes and durations into one 1D array of 
+    the sine wave for the entire riff. This function is called by sing and calls _pitch.
+
+    Parameters
+     --------
+       notes: a list of notes, in the same format accepted by _pitch
+       durations: a list of durations, corresponds by index to notes, must be same length
+       Fs: a sample rate, set to a local default of 44100, can be called differently 
+    Return
+     ----
+       riff_wave: a 1D array of all the notes and durations assembled into a riff as a sine wave
     """
     riff_wave = np.array([])
     if len(notes) == len(durations):
@@ -112,19 +82,29 @@ def _riff(notes, durations, Fs = 44100):
 
 def sing(song, Fs = 44100):
     """
-    Docstring...
-    in: song, which is a list of touples of note then duration
-    out: plays the wave that is an array created by _pitch combined together every note with _riff
+    A function the user calls. Plays a riff by unpacking a tuppled list of notes and duration pairs.
+    This function calls _riff, which calls _pitch, then plays the product.
+
+    Parameters
+     --------
+       song: a list of tupples, note and duration pairs
+       Fs: a sample rate, set to a local default of 44100, can be called differently
+    Return
+     ----
+       none, plays the final assembled wave
     """
     notes = []
-    for pair in song:
-        notes.append(pair[0])
     durations = []
     for pair in song:
+        notes.append(pair[0])
         durations.append(pair[1])
-
+        
     sd.play(_riff(notes, durations, Fs = Fs), Fs)
     sd.wait()
+
+# extension
+
+
 
 # if name == main bloc
 # if running the whole file then play funky town riff 
@@ -172,9 +152,8 @@ if __name__ == "__main__":
     metal = (bar1 + bar2) * 2 + run + breakdown
 
 
-    sing(song_hard, Fs = 44100)
+    sing(ode, Fs = 44100)
 
     #w = _pitch("E3", 1.0)
     #w_dist = np.clip(5 * w, -1, 1)
-    #sd.play(w_dist)
-    #sd.wait()
+    
