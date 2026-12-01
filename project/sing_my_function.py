@@ -190,6 +190,36 @@ def _harmony(funcs, duration, Fs = 44100):
     raise NotImplementedError("_harmony is not written yet")
 
 
+def plot_function(funcs, duration, Fs = 44100):
+    """
+    Purpose: plot each frequency function against time.
+    in: funcs (list of functions), duration (s), Fs (samples/s)
+    out: a matplotlib figure; x = time (s), y = frequency (Hz) on a log scale
+    """
+    # TODO(human):
+    # 1. make a figure and axes
+    # 2. for each func: get its frequencies with _freq_samples, plot against time
+    # 3. set the y-axis to a log scale; label both axes with units
+    # 4. (optional) draw faint horizontal lines at the notes in pitch_dict
+    # 5. show or save the figure
+    # Check: 440 * 2**t should plot as a straight line on the log axis
+    raise NotImplementedError("plot_function is not written yet")
+
+
+def sing_function(funcs, duration, Fs = 44100, attack = 0.01, release = 0.01):
+    """
+    Purpose: the public entry point, like sing(): plot the functions, then play them.
+    in: funcs (list of functions), duration (s), Fs (samples/s), attack and release (s)
+    out: shows the plot and plays the sound
+    """
+    # TODO(human):
+    # 1. plot the functions with plot_function
+    # 2. build the combined wave with _harmony
+    # 3. shape it with _envelope
+    # 4. play it at Fs and wait until it finishes
+    raise NotImplementedError("sing_function is not written yet")
+
+
 
 # if name == main bloc
 # if running the whole file then play funky town riff 
