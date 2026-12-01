@@ -146,6 +146,50 @@ def _sweep(freqs, Fs = 44100):
     raise NotImplementedError("_sweep is not written yet")
 
 
+def _gaps(wave, freqs):
+    """
+    Purpose: silence the wave wherever the function has a break (np.nan).
+    in: wave (1D array), freqs (1D array in Hz, same length, np.nan = gap)
+    out: 1D wave array with zeros where freqs is np.nan
+    """
+    # TODO(human):
+    # 1. find which samples have np.nan frequency (a True/False array)
+    # 2. set the wave to 0 at those samples
+    # 3. return the wave
+    # Check: a gap of 0.5 s should give exactly 0.5 * Fs zero samples
+    raise NotImplementedError("_gaps is not written yet")
+
+
+def _envelope(wave, attack, release, Fs = 44100):
+    """
+    Purpose: fade the amplitude in (attack) and out (release) to avoid clicks.
+    in: wave (1D array), attack and release (s), Fs (samples/s)
+    out: 1D wave array, same length, starting and ending at 0 amplitude
+    """
+    # TODO(human):
+    # 1. convert attack and release from seconds to numbers of samples
+    # 2. build an amplitude array of ones, the same length as wave
+    # 3. make its first part rise from 0 to 1, and its last part fall from 1 to 0
+    # 4. multiply wave by the amplitude array and return it
+    # Later: apply this to each sounding section between gaps, not just the ends
+    raise NotImplementedError("_envelope is not written yet")
+
+
+def _harmony(funcs, duration, Fs = 44100):
+    """
+    Purpose: play several frequency functions at the same time (chords).
+    in: funcs (list of functions), duration (s), Fs (samples/s)
+    out: 1D wave array with peak amplitude <= 1
+    """
+    # TODO(human):
+    # 1. for each func: _freq_samples -> _check_freqs -> _sweep -> _gaps
+    # 2. add the resulting waves together, element by element
+    # 3. rescale so the largest absolute value is at most 1
+    # 4. return the combined wave
+    # Check: 440 Hz + 880 Hz sounds like an octave and never exceeds 1
+    raise NotImplementedError("_harmony is not written yet")
+
+
 
 # if name == main bloc
 # if running the whole file then play funky town riff 
