@@ -104,6 +104,47 @@ def sing(song, Fs = 44100):
 
 # extension
 
+def _freq_samples(func, duration, Fs = 44100):
+    """
+    Purpose: evaluate a frequency function f(t) at every sample time.
+    in: func (takes time array in s, returns frequency in Hz), duration (s), Fs (samples/s)
+    out: 1D array of frequencies in Hz, one per sample
+    """
+    # TODO(human):
+    # 1. build the time grid from 0 to duration with spacing 1/Fs
+    # 2. evaluate func on the whole grid
+    # 3. return the frequency array
+    raise NotImplementedError("_freq_samples is not written yet")
+
+
+def _check_freqs(freqs, Fs = 44100):
+    """
+    Purpose: reject frequency arrays that can't be played correctly.
+    in: freqs (1D array in Hz, may contain np.nan for gaps), Fs (samples/s)
+    out: nothing; raises ValueError if a frequency is invalid
+    """
+    # TODO(human):
+    # 1. ignore np.nan values (those are intentional gaps)
+    # 2. raise ValueError if any frequency is negative
+    # 3. raise ValueError if any frequency is above the Nyquist limit, Fs / 2
+    # 4. (optional) warn if any frequency is outside human hearing, ~20-20000 Hz
+    raise NotImplementedError("_check_freqs is not written yet")
+
+
+def _sweep(freqs, Fs = 44100):
+    """
+    Purpose: CORE. Turn a time-varying frequency array into a wave array.
+    in: freqs (1D array in Hz, one per sample), Fs (samples/s)
+    out: 1D wave array, same length as freqs, values between -1 and 1
+    """
+    # TODO(human):
+    # 1. work out the phase change over one sample, given the frequency at that sample
+    # 2. accumulate those phase changes to get the phase at every sample
+    # 3. take the sine of the phase
+    # 4. return the wave
+    # Check: a constant 440 Hz must match _pitch("A4", ...)
+    raise NotImplementedError("_sweep is not written yet")
+
 
 
 # if name == main bloc
