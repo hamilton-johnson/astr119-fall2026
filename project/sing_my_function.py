@@ -1,10 +1,10 @@
 # program will sing a song based on tuppled list of notes and durations
-#
+# extension will graph function, or functions, and play what they "sound" like
 
 import sounddevice as sd
 import matplotlib.pyplot as plt
 import numpy as np
-import sys
+#import sys
 sd.default.channels = 2
 
 
@@ -267,7 +267,7 @@ if __name__ == "__main__":
     metal = (bar1 + bar2) * 2 + run + breakdown
 
 
-    sing(ode, Fs = 44100)
+    sing(song_hard, Fs = 44100)
 
     #w = _pitch("E3", 1.0)
     #w_dist = np.clip(5 * w, -1, 1)
