@@ -10,7 +10,7 @@ def selection(red_box, blue_box, data):
     cutoff parameters, and output a dataframe with sufficient information
     Parameters
     ----------
-    red_box is a list of four values [color_min, color_max, logm_min, logm_max]
+    red_box is a list of four values [color_min, color_max, logm_min, logm_max] color is N - r in mag, mass is log10 of solar masses"
     blue_box is the same as red_box but for the blue cloud
     the data, filtered as "good" from the notebook
     Return
