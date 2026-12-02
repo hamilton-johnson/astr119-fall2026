@@ -40,7 +40,15 @@ def selection(red_box, blue_box, data):
     return result
 
 if __name__ == "__main__":
-    """
-    fill this out as well, so that it can be imported or run from cmd line
-    and filter the data to "good" like the notebook
-    """
+    # runs only for `python select_galaxies.py`, not when the notebook imports this file
+    data = pd.read_csv("drpall-v3_1_1.csv", index_col=0)
+    # same four cuts as Step 6 of the notebook
+    good = data[(data["nsa_elpetro_absmag_N"] > -99) & (data["mngtarg1"] > 0)
+                & (data["nsa_elpetro_absmag_i"] > -99) & (data["nsa_elpetro_absmag_r"] > -99)]
+
+    red_box = [5, 6, 10, 10.5]      # [color_min, color_max, logm_min, logm_max]
+    blue_box = [1.5, 3, 9.3, 9.8]
+    sel = selection(red_box, blue_box, good)
+
+    print(sel[["mangaid", "plateifu", "group"]].to_string())
+    print(sel["group"].value_counts())
