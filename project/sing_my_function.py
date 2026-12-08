@@ -207,8 +207,7 @@ def _envelope(wave, attack, release, Fs = 44100):
             amp[-n_r:] = np.linspace(1, 0, n_r)
         wave = wave * amp
     return wave
-w = _envelope(np.ones(44100), 0.01, 0.01)
-print(w[0], w[441], w[22050], w[-1], len(w))
+
 
 
 def _harmony(funcs, duration, Fs = 44100):
@@ -223,8 +222,18 @@ def _harmony(funcs, duration, Fs = 44100):
     # 3. rescale so the largest absolute value is at most 1
     # 4. return the combined wave
     # Check: 440 Hz + 880 Hz sounds like an octave and never exceeds 1
-    raise NotImplementedError("_harmony is not written yet")
-
+    if len(funcs) == 0:
+        raise ValueError("Must input at least one function")
+    wave_combined = 0
+    for func in funcs:
+        freqs = _freq_samples(func, duration, Fs = Fs)
+        _check_freqs(freqs, Fs = Fs)
+        wave = (_gaps(_sweep(freqs, Fs = Fs), freqs) / len(funcs))
+        wave_combined += wave
+    return wave_combined
+w = _harmony([lambda t: 440, lambda t: 880], 1)
+print(np.max(np.abs(w)), len(w))
+sd.play(0.5 * w, 44100); sd.wait()
 
 def plot_function(funcs, duration, Fs = 44100):
     """
