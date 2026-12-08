@@ -158,14 +158,13 @@ def _sweep(freqs, Fs = 44100):
     # Check: a constant 440 Hz must match _pitch("A4", ...)
     freqs = np.concatenate([np.array([0]), freqs])
     freqs = np.nan_to_num(freqs)
-    phase = (2*np.pi*freqs) / Fs
-    phase = np.cumsum(phase)
+    steps = (2*np.pi*freqs) / Fs
+    phase = np.cumsum(steps)
     wave = np.sin(phase)
     wave = wave[:-1]
     return wave
-w = _sweep(_freq_samples(lambda t: 440, 1))
-p = np.sin(2*np.pi*440*np.arange(0, 1, 1/44100))
-print(np.max(np.abs(w - p)))    
+#w = _sweep(_freq_samples(lambda t: 220 * t**2 - 220 * 2**t, 10))
+#sd.play(0.2 * w, 44100); sd.wait()    
 
 
 def _gaps(wave, freqs):
@@ -179,7 +178,13 @@ def _gaps(wave, freqs):
     # 2. set the wave to 0 at those samples
     # 3. return the wave
     # Check: a gap of 0.5 s should give exactly 0.5 * Fs zero samples
-    raise NotImplementedError("_gaps is not written yet")
+    mask = np.isnan(freqs)
+    wave[mask] = 0
+    return wave
+f = lambda t: np.where((t > 0.5) & (t < 1.0), np.nan, 440)
+freqs = _freq_samples(f, 1.5)
+w = _gaps(_sweep(freqs), freqs)
+print(np.sum(w == 0))  
 
 
 def _envelope(wave, attack, release, Fs = 44100):
