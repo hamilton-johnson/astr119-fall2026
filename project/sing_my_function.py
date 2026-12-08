@@ -372,6 +372,21 @@ if __name__ == "__main__":
         return freqs[beat]
 
     # melody phrase loops every 2.5 s over the bass
-    sing_function([lambda t: jazz_melody(t % 2.5), jazz_bass], 10)
+    #sing_function([lambda t: jazz_melody(t % 2.5), jazz_bass], 10)
+
+    # Coltrane-changes study (written by the agent): original 1-2-3-5 arpeggios,
+    # key centers B -> G -> Eb move down by major thirds, each set up by its dominant
+    coltrane_runs = [["B4", "C#5/Db5", "Eb5/D#5", "F#5/Gb5"],        # Bmaj7 (up)
+                     ["A4", "F#4/Gb4", "E4", "D4"],                  # D7    (down)
+                     ["G4", "A4", "B4", "D5"],                       # Gmaj7 (up)
+                     ["F5", "D5", "C5", "Bb4/A#4"],                  # Bb7   (down)
+                     ["Eb4/D#4", "F4", "G4", "Bb4/A#4"],             # Ebmaj7 (up)
+                     ["C#5/Db5", "Bb4/A#4", "Ab4/G#4", "F#4/Gb4"]]   # F#7 (down) -> back to B
+    coltrane_notes = [n for run in coltrane_runs for n in run]
+
+    def coltrane_melody(t):
+        freqs = np.array([pitch_dict[n] for n in coltrane_notes])
+        step = (t / 0.2).astype(int) % len(freqs)     # 0.2 s per note, loops
+        return freqs[step]
 
     
