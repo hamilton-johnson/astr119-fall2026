@@ -156,7 +156,16 @@ def _sweep(freqs, Fs = 44100):
     # 3. take the sine of the phase
     # 4. return the wave
     # Check: a constant 440 Hz must match _pitch("A4", ...)
-    raise NotImplementedError("_sweep is not written yet")
+    freqs = np.concatenate([np.array([0]), freqs])
+    freqs = np.nan_to_num(freqs)
+    phase = (2*np.pi*freqs) / Fs
+    phase = np.cumsum(phase)
+    wave = np.sin(phase)
+    wave = wave[:-1]
+    return wave
+w = _sweep(_freq_samples(lambda t: 440, 1))
+p = np.sin(2*np.pi*440*np.arange(0, 1, 1/44100))
+print(np.max(np.abs(w - p)))    
 
 
 def _gaps(wave, freqs):
