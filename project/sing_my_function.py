@@ -361,4 +361,17 @@ if __name__ == "__main__":
                  C5 + 0*t]
         return np.select(conds, notes, default=np.nan)
 
+    # walking bass: one note per 0.5 s beat, 20 beats = 10 s (C7 -> F7 -> G7)
+    bass_names = ["C3", "E3", "G3", "A3",   "Bb3/A#3", "A3", "G3", "E3",
+                  "F3", "A3", "C4", "D4",   "Eb4/D#4", "D4", "C4", "A3",
+                  "G3", "F3", "E3", "D3"]
+
+    def jazz_bass(t):
+        freqs = np.array([pitch_dict[n] for n in bass_names])
+        beat = np.minimum((t / 0.5).astype(int), len(freqs) - 1)
+        return freqs[beat]
+
+    # melody phrase loops every 2.5 s over the bass
+    sing_function([lambda t: jazz_melody(t % 2.5), jazz_bass], 10)
+
     
