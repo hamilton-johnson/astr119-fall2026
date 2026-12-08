@@ -115,10 +115,10 @@ def _freq_samples(func, duration, Fs = 44100):
     # 2. evaluate func on the whole grid
     # 3. return the frequency array
     x = np.arange(0, duration, 1 / Fs)
-    freq_array = np.array(func(x))
-    if freq_array.shape != x.shape:
-        freq_array = np.full_like(x, func(x))
-    return freq_array
+    freqs = np.array(func(x))
+    if freqs.shape != x.shape:
+        freqs = np.full_like(x, func(x))
+    return freqs
 
 
 
@@ -133,7 +133,15 @@ def _check_freqs(freqs, Fs = 44100):
     # 2. raise ValueError if any frequency is negative
     # 3. raise ValueError if any frequency is above the Nyquist limit, Fs / 2
     # 4. (optional) warn if any frequency is outside human hearing, ~20-20000 Hz
-    raise NotImplementedError("_check_freqs is not written yet")
+    freqs = freqs[~np.isnan(freqs)]
+    if np.any(freqs < 0):
+        raise ValueError("Function contains negative frequencies")
+    if np.any(freqs > Fs / 2):
+        raise ValueError("Function cannot excede Nyquist limit of Fs / 2")
+    if np.any(freqs < 20) or np.any(freqs > 20000):
+        print("Function contains frequencies outside of the audible level")
+    
+    
 
 
 def _sweep(freqs, Fs = 44100):
