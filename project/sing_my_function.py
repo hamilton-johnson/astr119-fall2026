@@ -116,10 +116,11 @@ def _freq_samples(func, duration, Fs = 44100):
     # 3. return the frequency array
     x = np.arange(0, duration, 1 / Fs)
     freq_array = np.array(func(x))
+    if freq_array.shape != x.shape:
+        freq_array = np.full_like(x, func(x))
     return freq_array
-    
-g = _freq_samples(lambda t: 440, 2)
-print(g, g.shape)
+
+
 
 def _check_freqs(freqs, Fs = 44100):
     """
@@ -275,4 +276,3 @@ if __name__ == "__main__":
 
     #w = _pitch("E3", 1.0)
     #w_dist = np.clip(5 * w, -1, 1)
-    
