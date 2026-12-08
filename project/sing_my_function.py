@@ -195,7 +195,6 @@ def _envelope(wave, attack, release, Fs = 44100):
     # 2. build an amplitude array of ones, the same length as wave
     # 3. make its first part rise from 0 to 1, and its last part fall from 1 to 0
     # 4. multiply wave by the amplitude array and return it
-    # Later: apply this to each sounding section between gaps, not just the ends
     n_a = round(attack * Fs)
     n_r = round(release * Fs)
     amp = np.ones(len(wave))
@@ -271,8 +270,8 @@ def sing_function(funcs, duration, Fs = 44100, attack = 0.01, release = 0.01):
     # 3. shape it with _envelope
     # 4. play it at Fs and wait until it finishes
     plot_function(funcs, duration, Fs = Fs)
-    functions_sounds = _envelope(_harmony(funcs, duration, Fs = Fs), attack, release)
-    sd.play(functions_sounds)
+    functions_sounds = _envelope(_harmony(funcs, duration, Fs = Fs), attack, release, Fs = Fs)
+    sd.play(functions_sounds, Fs)
     plt.show()
     sd.wait()
 
@@ -328,7 +327,40 @@ if __name__ == "__main__":
 
     #sing(song_hard, Fs = 44100)
 
+    # extension ----------------------------------
+
     melody = lambda t: np.where(t < 1, 440, np.where(t < 1.5, np.nan, 660))
     bass = lambda t: 220 + 9**t
-    sing_function([melody, bass], 2.5)
+    #sing_function([melody, bass], 2.5)
+
+    trig = lambda t: 440 + 100*np.sin(2*np.pi*3*t)
+    #sing_function([trig], 2.5)
     
+    poly1 = lambda t: (((t-5)**2) - 4)**2 + 300
+    poly2 = lambda t: 440 + 800*t*(t - 1)*(t - 2)
+    poly3 = lambda t: 880 - 440*(t - 1)**2
+    poly4 = lambda t: 220 + 220*(t - 1)**2
+    #sing_function([poly3, poly4], 2)
+
+    bass_names = ["C3", "E3", "G3", "A3",   "Bb3/A#3", "A3", "G3", "E3",
+              "F3", "A3", "C4", "D4",   "Eb4/D#4", "D4", "C4", "A3",
+              "G3", "F3", "E3", "D3"] 
+    def jazz(t):
+        conds = [t < 1/3,          # C4, the long swing eighth
+             t < 0.5,          # Eb4 sliding up to E4: the "blue note" bend
+             t < 1.0,          # G4
+             t < 1.25,         # rest
+             t < 2.0,          # Bb4 with vibrato
+             t < 2.5]          # C5
+        notes = [C4 + 0*t,
+             Eb4 + (E4 - Eb4) * (t - 1/3) / (0.5 - 1/3),
+             G4 + 0*t,
+             np.nan * t,
+             Bb4 + 6*np.sin(2*np.pi*5*t),
+             C5 + 0*t]
+        return np.select(conds, notes, default=np.nan)
+    def bass(t):
+        freqs = np.array([pitch_dict[n] for n in bass_names])
+        beat = np.minimum((t / 0.5).astype(int), len(freqs) - 1)
+        return freqs[beat]
+    sing_function([lambda t: jazz(t % 2.5), bass], 10)
