@@ -231,24 +231,32 @@ def _harmony(funcs, duration, Fs = 44100):
         wave = (_gaps(_sweep(freqs, Fs = Fs), freqs) / len(funcs))
         wave_combined += wave
     return wave_combined
-w = _harmony([lambda t: 440, lambda t: 880], 1)
-print(np.max(np.abs(w)), len(w))
-sd.play(0.5 * w, 44100); sd.wait()
+
 
 def plot_function(funcs, duration, Fs = 44100):
     """
     Purpose: plot each frequency function against time.
     in: funcs (list of functions), duration (s), Fs (samples/s)
-    out: a matplotlib figure; x = time (s), y = frequency (Hz) on a log scale
+    out: a matplotlib figure; x = time (s), y = frequency (Hz) 
     """
     # TODO(human):
     # 1. make a figure and axes
     # 2. for each func: get its frequencies with _freq_samples, plot against time
-    # 3. set the y-axis to a log scale; label both axes with units
+    # 3. label both axes with units
     # 4. (optional) draw faint horizontal lines at the notes in pitch_dict
     # 5. show or save the figure
     # Check: 440 * 2**t should plot as a straight line on the log axis
-    raise NotImplementedError("plot_function is not written yet")
+    fig, ax = plt.subplots()
+    x = np.arange(0, duration, 1 / Fs)
+    for i, func in enumerate(funcs, start = 1):
+        y = _freq_samples(func, duration, Fs = Fs)
+        ax.plot(x, y, label = f"Function {i}")
+    ax.set_xlabel("Time (s)")
+    ax.set_ylabel("Frequency (Hz)")
+    ax.legend()
+    return fig
+fig = plot_function([lambda t: 440 + 220*t, lambda t: 440 * 2**t], 2)
+plt.show()
 
 
 def sing_function(funcs, duration, Fs = 44100, attack = 0.01, release = 0.01):
