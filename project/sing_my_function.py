@@ -342,25 +342,23 @@ if __name__ == "__main__":
     poly4 = lambda t: 220 + 220*(t - 1)**2
     #sing_function([poly3, poly4], 2)
 
-    bass_names = ["C3", "E3", "G3", "A3",   "Bb3/A#3", "A3", "G3", "E3",
-              "F3", "A3", "C4", "D4",   "Eb4/D#4", "D4", "C4", "A3",
-              "G3", "F3", "E3", "D3"] 
-    def jazz(t):
-        conds = [t < 1/3,          # C4, the long swing eighth
-             t < 0.5,          # Eb4 sliding up to E4: the "blue note" bend
-             t < 1.0,          # G4
-             t < 1.25,         # rest
-             t < 2.0,          # Bb4 with vibrato
-             t < 2.5]          # C5
+    # jazz riff (written by the agent): a 2.5 s phrase in C blues
+    C4, Eb4, E4 = pitch_dict["C4"], pitch_dict["Eb4/D#4"], pitch_dict["E4"]
+    G4, Bb4, C5 = pitch_dict["G4"], pitch_dict["Bb4/A#4"], pitch_dict["C5"]
+
+    def jazz_melody(t):
+        conds = [t < 1/3,          # C4, long swing eighth
+                 t < 0.5,          # Eb4 slides up to E4 (blue note)
+                 t < 1.0,          # G4
+                 t < 1.25,         # rest
+                 t < 2.0,          # Bb4 with vibrato
+                 t < 2.5]          # C5
         notes = [C4 + 0*t,
-             Eb4 + (E4 - Eb4) * (t - 1/3) / (0.5 - 1/3),
-             G4 + 0*t,
-             np.nan * t,
-             Bb4 + 6*np.sin(2*np.pi*5*t),
-             C5 + 0*t]
+                 Eb4 + (E4 - Eb4) * (t - 1/3) / (0.5 - 1/3),
+                 G4 + 0*t,
+                 np.nan * t,
+                 Bb4 + 6*np.sin(2*np.pi*5*t),
+                 C5 + 0*t]
         return np.select(conds, notes, default=np.nan)
-    def bass(t):
-        freqs = np.array([pitch_dict[n] for n in bass_names])
-        beat = np.minimum((t / 0.5).astype(int), len(freqs) - 1)
-        return freqs[beat]
-    sing_function([lambda t: jazz(t % 2.5), bass], 10)
+
+    
