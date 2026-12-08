@@ -181,10 +181,7 @@ def _gaps(wave, freqs):
     mask = np.isnan(freqs)
     wave[mask] = 0
     return wave
-f = lambda t: np.where((t > 0.5) & (t < 1.0), np.nan, 440)
-freqs = _freq_samples(f, 1.5)
-w = _gaps(_sweep(freqs), freqs)
-print(np.sum(w == 0))  
+
 
 
 def _envelope(wave, attack, release, Fs = 44100):
@@ -199,7 +196,19 @@ def _envelope(wave, attack, release, Fs = 44100):
     # 3. make its first part rise from 0 to 1, and its last part fall from 1 to 0
     # 4. multiply wave by the amplitude array and return it
     # Later: apply this to each sounding section between gaps, not just the ends
-    raise NotImplementedError("_envelope is not written yet")
+    n_a = round(attack * Fs)
+    n_r = round(release * Fs)
+    amp = np.ones(len(wave))
+    if n_a + n_r > len(wave):
+        raise ValueError("Attack and release are too large for resolution of function and sections will hence be inaudible")
+    else:
+        amp[:n_a] = np.linspace(0, 1, n_a)
+        if n_r > 0:
+            amp[-n_r:] = np.linspace(1, 0, n_r)
+        wave = wave * amp
+    return wave
+w = _envelope(np.ones(44100), 0.01, 0.01)
+print(w[0], w[441], w[22050], w[-1], len(w))
 
 
 def _harmony(funcs, duration, Fs = 44100):
