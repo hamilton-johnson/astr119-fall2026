@@ -398,6 +398,28 @@ if __name__ == "__main__":
         return freqs[chord]
 
     # two times through the cycle: 24 notes x 0.2 s x 2 = 9.6 s
-    sing_function([coltrane_melody, coltrane_bass], 9.6)
+    #sing_function([coltrane_melody, coltrane_bass], 9.6)
+
+    # house loop (written by the agent): Am -> F -> C -> G at 124 BPM, one chord per bar
+    beat = 60 / 124            # seconds per beat
+    bar = 4 * beat             # seconds per chord
+
+    # pad voicings, one list per chord tone:  Am     F     C     G
+    pad_low  = ["C4", "C4", "C4", "B3"]
+    pad_mid  = ["E4", "F4", "E4", "D4"]
+    pad_high = ["A4", "A4", "G4", "G4"]
+
+    def chord_voice(names):
+        freqs = np.array([pitch_dict[n] for n in names])
+        return lambda t: freqs[(t / bar).astype(int) % 4]
+
+    pad = [chord_voice(v) for v in (pad_low, pad_mid, pad_high)]
+
+    # off-beat bass: silent on the beat, plays the chord root on the "and"
+    def house_bass(t):
+        roots = np.array([pitch_dict[n] for n in ["A3", "F3", "C3", "G3"]])
+        f = roots[(t / bar).astype(int) % 4]
+        offbeat = (t / beat) % 1 >= 0.5
+        return np.where(offbeat, f, np.nan)
 
     
