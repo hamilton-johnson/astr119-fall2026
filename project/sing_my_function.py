@@ -255,8 +255,8 @@ def plot_function(funcs, duration, Fs = 44100):
     ax.set_ylabel("Frequency (Hz)")
     ax.legend()
     return fig
-fig = plot_function([lambda t: 440 + 220*t, lambda t: 440 * 2**t], 2)
-plt.show()
+
+
 
 
 def sing_function(funcs, duration, Fs = 44100, attack = 0.01, release = 0.01):
@@ -270,7 +270,13 @@ def sing_function(funcs, duration, Fs = 44100, attack = 0.01, release = 0.01):
     # 2. build the combined wave with _harmony
     # 3. shape it with _envelope
     # 4. play it at Fs and wait until it finishes
-    raise NotImplementedError("sing_function is not written yet")
+    plot_function(funcs, duration, Fs = Fs)
+    functions_sounds = _envelope(_harmony(funcs, duration, Fs = Fs), attack, release)
+    sd.play(functions_sounds)
+    plt.show()
+    sd.wait()
+
+
 
 
 
@@ -322,5 +328,7 @@ if __name__ == "__main__":
 
     #sing(song_hard, Fs = 44100)
 
-    #w = _pitch("E3", 1.0)
-    #w_dist = np.clip(5 * w, -1, 1)
+    melody = lambda t: np.where(t < 1, 440, np.where(t < 1.5, np.nan, 660))
+    bass = lambda t: 220 + 9**t
+    sing_function([melody, bass], 2.5)
+    
