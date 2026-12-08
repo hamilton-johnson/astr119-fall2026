@@ -389,4 +389,15 @@ if __name__ == "__main__":
         step = (t / 0.2).astype(int) % len(freqs)     # 0.2 s per note, loops
         return freqs[step]
 
+    # bass plays each chord's root for 0.8 s (4 melody notes)
+    coltrane_roots = ["B3", "D3", "G3", "Bb3/A#3", "Eb3/D#3", "F#3/Gb3"]
+
+    def coltrane_bass(t):
+        freqs = np.array([pitch_dict[n] for n in coltrane_roots])
+        chord = (t / 0.8).astype(int) % len(freqs)
+        return freqs[chord]
+
+    # two times through the cycle: 24 notes x 0.2 s x 2 = 9.6 s
+    sing_function([coltrane_melody, coltrane_bass], 9.6)
+
     
