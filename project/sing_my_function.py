@@ -114,8 +114,12 @@ def _freq_samples(func, duration, Fs = 44100):
     # 1. build the time grid from 0 to duration with spacing 1/Fs
     # 2. evaluate func on the whole grid
     # 3. return the frequency array
-    raise NotImplementedError("_freq_samples is not written yet")
-
+    x = np.arange(0, duration, 1 / Fs)
+    freq_array = np.array(func(x))
+    return freq_array
+    
+g = _freq_samples(lambda t: 440, 2)
+print(g, g.shape)
 
 def _check_freqs(freqs, Fs = 44100):
     """
@@ -267,7 +271,7 @@ if __name__ == "__main__":
     metal = (bar1 + bar2) * 2 + run + breakdown
 
 
-    sing(song_hard, Fs = 44100)
+    #sing(song_hard, Fs = 44100)
 
     #w = _pitch("E3", 1.0)
     #w_dist = np.clip(5 * w, -1, 1)
