@@ -422,4 +422,18 @@ if __name__ == "__main__":
         offbeat = (t / beat) % 1 >= 0.5
         return np.where(offbeat, f, np.nan)
 
+    # melody hook: one entry per eighth note, 8 per bar, "s" = rest
+    hook = ["s", "E5", "s", "E5", "s", "D5", "C5", "s",      # Am
+            "s", "C5", "s", "C5", "s", "A4", "C5", "s",      # F
+            "s", "G5", "s", "G5", "s", "E5", "D5", "s",      # C
+            "s", "D5", "s", "B4", "s", "D5", "E5", "s"]      # G
+
+    def house_melody(t):
+        freqs = np.array([np.nan if n == "s" else pitch_dict[n] for n in hook])
+        step = (t / (beat / 2)).astype(int) % len(freqs)
+        return freqs[step]
+
+    # 3 pad voices + bass + melody, twice through the 4-bar loop
+    sing_function(pad + [house_bass, house_melody], 2 * 4 * bar)
+
     
