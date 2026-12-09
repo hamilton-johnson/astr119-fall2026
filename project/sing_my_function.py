@@ -16,7 +16,7 @@ pitch_dict = {"C3": 130.8128, "C#3/Db3": 138.5913, "D3": 146.8324, "Eb3/D#3": 15
               "C5": 523.2511, "C#5/Db5": 554.3653, "D5": 587.3295, "Eb5/D#5": 622.2540, "E5": 659.2551, "F5": 698.4565, "F#5/Gb5": 739.9888, "G5": 783.9909, "Ab5/G#5": 830.6094, "A5": 880.0, "Bb5/A#5": 932.3275, "B5": 987.7666}
 
 
-# revising the pitch function
+# the pitch function
 
 def _pitch(note, duration, Fs = 44100):
     """
@@ -102,18 +102,20 @@ def sing(song, Fs = 44100):
     sd.play(_riff(notes, durations, Fs = Fs), Fs)
     sd.wait()
 
-# extension
+# extension ---------------------------------
 
 def _freq_samples(func, duration, Fs = 44100):
     """
-    Purpose: evaluate a frequency function f(t) at every sample time.
-    in: func (takes time array in s, returns frequency in Hz), duration (s), Fs (samples/s)
-    out: 1D array of frequencies in Hz, one per sample
+    Evaluate a frequency function f(t) at every sample time.
+    Parameters
+     --------
+        func (takes time array in s, returns frequency in Hz)
+        duration (s)
+        Fs (samples/s)
+    Return
+     ----
+        1D array of frequencies in Hz, one per sample
     """
-    # TODO(human):
-    # 1. build the time grid from 0 to duration with spacing 1/Fs
-    # 2. evaluate func on the whole grid
-    # 3. return the frequency array
     x = np.arange(0, duration, 1 / Fs)
     freqs = np.array(func(x))
     if freqs.shape != x.shape:
@@ -124,15 +126,15 @@ def _freq_samples(func, duration, Fs = 44100):
 
 def _check_freqs(freqs, Fs = 44100):
     """
-    Purpose: reject frequency arrays that can't be played correctly.
-    in: freqs (1D array in Hz, may contain np.nan for gaps), Fs (samples/s)
-    out: nothing; raises ValueError if a frequency is invalid
+    Reject frequency arrays that can't be played correctly.
+    Parameters
+     --------
+        freqs (1D array in Hz, may contain np.nan for gaps)
+        Fs (samples/s)
+    Return
+     ----
+        nothing; raises ValueError if a frequency is invalid
     """
-    # TODO(human):
-    # 1. ignore np.nan values (those are intentional gaps)
-    # 2. raise ValueError if any frequency is negative
-    # 3. raise ValueError if any frequency is above the Nyquist limit, Fs / 2
-    # 4. (optional) warn if any frequency is outside human hearing, ~20-20000 Hz
     freqs = freqs[~np.isnan(freqs)]
     if np.any(freqs < 0):
         raise ValueError("Function contains negative frequencies")
@@ -146,16 +148,15 @@ def _check_freqs(freqs, Fs = 44100):
 
 def _sweep(freqs, Fs = 44100):
     """
-    Purpose: CORE. Turn a time-varying frequency array into a wave array.
-    in: freqs (1D array in Hz, one per sample), Fs (samples/s)
-    out: 1D wave array, same length as freqs, values between -1 and 1
+    CORE. Turn a time-varying frequency array into a wave array.
+    Parameters
+     --------
+        freqs (1D array in Hz, one per sample)
+        Fs (samples/s)
+    Return
+     ----
+        1D wave array, same length as freqs, values between -1 and 1
     """
-    # TODO(human):
-    # 1. work out the phase change over one sample, given the frequency at that sample
-    # 2. accumulate those phase changes to get the phase at every sample
-    # 3. take the sine of the phase
-    # 4. return the wave
-    # Check: a constant 440 Hz must match _pitch("A4", ...)
     freqs = np.concatenate([np.array([0]), freqs])
     freqs = np.nan_to_num(freqs)
     steps = (2*np.pi*freqs) / Fs
@@ -163,21 +164,20 @@ def _sweep(freqs, Fs = 44100):
     wave = np.sin(phase)
     wave = wave[:-1]
     return wave
-#w = _sweep(_freq_samples(lambda t: 220 * t**2 - 220 * 2**t, 10))
-#sd.play(0.2 * w, 44100); sd.wait()    
+  
 
 
 def _gaps(wave, freqs):
     """
-    Purpose: silence the wave wherever the function has a break (np.nan).
-    in: wave (1D array), freqs (1D array in Hz, same length, np.nan = gap)
-    out: 1D wave array with zeros where freqs is np.nan
+    Silence the wave wherever the function has a break (np.nan).
+    Parameters
+    ---------
+        wave (1D array)
+        freqs (1D array in Hz, same length, np.nan = gap)
+    Return 
+     ----
+        1D wave array with zeros where freqs is np.nan
     """
-    # TODO(human):
-    # 1. find which samples have np.nan frequency (a True/False array)
-    # 2. set the wave to 0 at those samples
-    # 3. return the wave
-    # Check: a gap of 0.5 s should give exactly 0.5 * Fs zero samples
     mask = np.isnan(freqs)
     wave[mask] = 0
     return wave
@@ -186,15 +186,16 @@ def _gaps(wave, freqs):
 
 def _envelope(wave, attack, release, Fs = 44100):
     """
-    Purpose: fade the amplitude in (attack) and out (release) to avoid clicks.
-    in: wave (1D array), attack and release (s), Fs (samples/s)
-    out: 1D wave array, same length, starting and ending at 0 amplitude
+    Fade the amplitude in (attack) and out (release) to avoid clicks.
+    Parameters
+     --------
+        wave (1D array)
+        attack and release (s)
+        Fs (samples/s)
+    Return
+     ----
+        1D wave array, same length, starting and ending at 0 amplitude
     """
-    # TODO(human):
-    # 1. convert attack and release from seconds to numbers of samples
-    # 2. build an amplitude array of ones, the same length as wave
-    # 3. make its first part rise from 0 to 1, and its last part fall from 1 to 0
-    # 4. multiply wave by the amplitude array and return it
     n_a = round(attack * Fs)
     n_r = round(release * Fs)
     amp = np.ones(len(wave))
@@ -211,16 +212,16 @@ def _envelope(wave, attack, release, Fs = 44100):
 
 def _harmony(funcs, duration, Fs = 44100):
     """
-    Purpose: play several frequency functions at the same time (chords).
-    in: funcs (list of functions), duration (s), Fs (samples/s)
-    out: 1D wave array with peak amplitude <= 1
+    Play several frequency functions at the same time (chords).
+    Parameters
+     --------
+        funcs (list of functions)
+        duration (s)
+        Fs (samples/s)
+    Return
+     ----
+        1D wave array with peak amplitude <= 1
     """
-    # TODO(human):
-    # 1. for each func: _freq_samples -> _check_freqs -> _sweep -> _gaps
-    # 2. add the resulting waves together, element by element
-    # 3. rescale so the largest absolute value is at most 1
-    # 4. return the combined wave
-    # Check: 440 Hz + 880 Hz sounds like an octave and never exceeds 1
     if len(funcs) == 0:
         raise ValueError("Must input at least one function")
     wave_combined = 0
@@ -234,17 +235,16 @@ def _harmony(funcs, duration, Fs = 44100):
 
 def plot_function(funcs, duration, Fs = 44100):
     """
-    Purpose: plot each frequency function against time.
-    in: funcs (list of functions), duration (s), Fs (samples/s)
-    out: a matplotlib figure; x = time (s), y = frequency (Hz) 
+    Plot each frequency function against time.
+    Parameters
+     --------
+        funcs (list of functions)
+        duration (s)
+        Fs (samples/s)
+    Return
+     ----
+        a matplotlib figure; x = time (s), y = frequency (Hz) 
     """
-    # TODO(human):
-    # 1. make a figure and axes
-    # 2. for each func: get its frequencies with _freq_samples, plot against time
-    # 3. label both axes with units
-    # 4. (optional) draw faint horizontal lines at the notes in pitch_dict
-    # 5. show or save the figure
-    # Check: 440 * 2**t should plot as a straight line on the log axis
     fig, ax = plt.subplots()
     x = np.arange(0, duration, 1 / Fs)
     for i, func in enumerate(funcs, start = 1):
@@ -260,15 +260,17 @@ def plot_function(funcs, duration, Fs = 44100):
 
 def sing_function(funcs, duration, Fs = 44100, attack = 0.01, release = 0.01):
     """
-    Purpose: the public entry point, like sing(): plot the functions, then play them.
-    in: funcs (list of functions), duration (s), Fs (samples/s), attack and release (s)
-    out: shows the plot and plays the sound
+    The public entry point, like sing(): plot the functions, then play them.
+    Parameters
+     --------
+        funcs (list of functions)
+        duration (s)
+        Fs (samples/s)
+        attack and release (s)
+    Return
+     ----
+        shows the plot and plays the sound
     """
-    # TODO(human):
-    # 1. plot the functions with plot_function
-    # 2. build the combined wave with _harmony
-    # 3. shape it with _envelope
-    # 4. play it at Fs and wait until it finishes
     plot_function(funcs, duration, Fs = Fs)
     functions_sounds = _envelope(_harmony(funcs, duration, Fs = Fs), attack, release, Fs = Fs)
     sd.play(functions_sounds, Fs)
@@ -279,22 +281,27 @@ def sing_function(funcs, duration, Fs = 44100, attack = 0.01, release = 0.01):
 
 
 
-# if name == main bloc
-# if running the whole file then play funky town riff 
-
 if __name__ == "__main__":
+    """
+    Funky Town Riff
+    """
     song = [("s", 0.25), ("C5", 0.25), ("s", 0.25), ("C5", 0.25), ("s", 0.25), 
             ("A#4", 0.25), ("s", 0.25), ("C5", 0.25), ("s", 0.5), ("G4", 0.5), 
             ("s", 0.5), ("G4", 0.25), ("s", 0.25), ("C5", 0.25), ("s", 0.25),
             ("F5", 0.25), ("s", 0.25), ("E5", 0.25), ("s", 0.25), ("C5", 0.25),
             ("s", 0.25)]
+    """
+    Classical Riff
+    """
     q = 0.4   # one beat, in seconds
 
     ode = [("E4", q), ("E4", q), ("F4", q), ("G4", q),
         ("G4", q), ("F4", q), ("E4", q), ("D4", q),
         ("C4", q), ("C4", q), ("D4", q), ("E4", q),
         ("E4", 1.5*q), ("D4", 0.5*q), ("D4", 2*q)]
-    
+    """
+    Jazz Riff
+    """
     e = 0.18   # one eighth note, in seconds
 
     vamp1 = [("Eb3", 3*e), ("Bb3", e), ("s", e), ("Db4", e), ("C4", e), ("Bb3", e)]
@@ -306,7 +313,9 @@ if __name__ == "__main__":
           ("s", 2*e), ("D5", e), ("F5", e), ("E5", e), ("D5", e), ("C#5", e), ("D5", 3*e)]
 
     song_hard = (vamp1 + vamp2) * 2 + melody
-
+    """
+    Metal Riff
+    """
     x = 60 / 160 / 4    # one sixteenth note at 160 BPM, in seconds
 
     gallop = [("E3", 2*x), ("E3", x), ("E3", x)]
@@ -324,24 +333,34 @@ if __name__ == "__main__":
 
     metal = (bar1 + bar2) * 2 + run + breakdown
 
-
+    """
+    Play: song, ode, song_hard, metal
+    """
     #sing(song_hard, Fs = 44100)
 
-    # extension ----------------------------------
-
+    # extension -------------------------------------------
+    """
+    Very Simple Example
+    """
     melody = lambda t: np.where(t < 1, 440, np.where(t < 1.5, np.nan, 660))
     bass = lambda t: 220 + 9**t
     #sing_function([melody, bass], 2.5)
-
+    """
+    Trig Function
+    """
     trig = lambda t: 440 + 100*np.sin(2*np.pi*3*t)
     #sing_function([trig], 2.5)
-    
+    """
+    Varius Polynomial Functions
+    """
     poly1 = lambda t: (((t-5)**2) - 4)**2 + 300
     poly2 = lambda t: 440 + 800*t*(t - 1)*(t - 2)
     poly3 = lambda t: 880 - 440*(t - 1)**2
     poly4 = lambda t: 220 + 220*(t - 1)**2
     #sing_function([poly3, poly4], 2)
-
+    """
+    Jazz Riff
+    """
     # jazz riff (written by the agent): a 2.5 s phrase in C blues
     C4, Eb4, E4 = pitch_dict["C4"], pitch_dict["Eb4/D#4"], pitch_dict["E4"]
     G4, Bb4, C5 = pitch_dict["G4"], pitch_dict["Bb4/A#4"], pitch_dict["C5"]
@@ -373,7 +392,9 @@ if __name__ == "__main__":
 
     # melody phrase loops every 2.5 s over the bass
     #sing_function([lambda t: jazz_melody(t % 2.5), jazz_bass], 10)
-
+    """
+    Coltrane-ish Example
+    """
     # Coltrane-changes study (written by the agent): original 1-2-3-5 arpeggios,
     # key centers B -> G -> Eb move down by major thirds, each set up by its dominant
     coltrane_runs = [["B4", "C#5/Db5", "Eb5/D#5", "F#5/Gb5"],        # Bmaj7 (up)
@@ -399,7 +420,9 @@ if __name__ == "__main__":
 
     # two times through the cycle: 24 notes x 0.2 s x 2 = 9.6 s
     #sing_function([coltrane_melody, coltrane_bass], 9.6)
-
+    """
+    "House" Example
+    """
     # house loop (written by the agent): Am -> F -> C -> G at 124 BPM, one chord per bar
     beat = 60 / 124            # seconds per beat
     bar = 4 * beat             # seconds per chord
@@ -434,6 +457,6 @@ if __name__ == "__main__":
         return freqs[step]
 
     # 3 pad voices + bass + melody, twice through the 4-bar loop
-    sing_function(pad + [house_bass, house_melody], 2 * 4 * bar)
+    #sing_function(pad + [house_bass, house_melody], 2 * 4 * bar)
 
     
