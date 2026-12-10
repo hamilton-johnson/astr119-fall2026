@@ -457,6 +457,6 @@ if __name__ == "__main__":
         return freqs[step]
 
     # 3 pad voices + bass + melody, twice through the 4-bar loop
-    #sing_function(pad + [house_bass, house_melody], 2 * 4 * bar)
+    sing_function(pad + [house_bass, house_melody], 2 * 4 * bar)
 
     
